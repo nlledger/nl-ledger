@@ -26,6 +26,8 @@ jobs:
           find site \( -name '*.mjs' -o -name '*.js' \) -not -path '*/node_modules/*' -not -path '*/dist/*' -print0 | xargs -0 -n1 node --check
       - name: Mobile schedule rendering checks
         run: node site/check-tables-unit.mjs
+      - name: Description fitting
+        run: node site/check-format-unit.mjs
       - name: Share-card privacy, metadata and cache checks
         run: node site/check-cards.mjs
       - name: Search checks on the sample

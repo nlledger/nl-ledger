@@ -15,7 +15,8 @@ export const SITE = {
 export function fit(text, max = 155) {
   const s = String(text || "").replace(/\s+/g, " ").trim();
   if (s.length <= max) return s;
-  const sentences = s.match(/[^.!?]+[.!?]+(?=\s|$)/g) || [];
+  // A stop only ends a sentence before a space or the end, so "$12.5 million" stays whole.
+  const sentences = s.match(/(?:[^.!?]|[.!?](?!\s|$))+[.!?]+(?=\s|$)/g) || [];
   let out = "";
   for (const x of sentences) {
     const next = (out + " " + x.trim()).trim();
