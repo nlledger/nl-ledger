@@ -65,12 +65,12 @@ MONTH_RE = re.compile(r"\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]
 def period_of(filename: str, first_text: str) -> tuple[str, str]:
     """(period_start, period_end) ISO, read from the report's own header line.
 
-    Header formats seen: "03/01/2026 - 03/15/2026", "January 16, 2024 - January 31, 2024",
+    Header formats seen: "03/01/2026 - 03/15/2026", "11/1/2026 - 11/15/2026", "January 16, 2024 - January 31, 2024",
     "October, 1st, 2023 to October, 15th, 2023", "July 16th - 31st, 2021",
     "Februrary 16th - 28th, 2021". Two August 2021 reports have no header; the file
     name gives the days and the listing page gives the year.
     """
-    m = re.search(r"(\d{2})/(\d{2})/(\d{4})\s*-\s*(\d{2})/(\d{2})/(\d{4})", first_text)
+    m = re.search(r"(\d{1,2})/(\d{1,2})/(\d{4})\s*-\s*(\d{1,2})/(\d{1,2})/(\d{4})", first_text)
     if m:
         a = date(int(m[3]), int(m[1]), int(m[2]))
         b = date(int(m[6]), int(m[4]), int(m[5]))
@@ -213,6 +213,8 @@ def parse_file(path, rel):
     with pdfplumber.open(path) as pdf:
         first = pdf.pages[0].extract_text() or ""
         pstart, pend = period_of(path.name, first)
+        if not pend:
+            raise ValueError(f"{rel}: no reporting period in the header or the file name")
         header: dict[int, str] | None = None
         section = section_of(first[:600], "Award")
         for pno, page in enumerate(pdf.pages, 1):
