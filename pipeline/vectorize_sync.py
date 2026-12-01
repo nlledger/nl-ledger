@@ -198,9 +198,10 @@ def main():
         tmp.write_text(json.dumps(state, separators=(",", ":")))
         tmp.replace(state_file)
 
-    for i in range(0, len(gone), 500):
-        cf.delete(a.index, gone[i:i + 500])
-        for k in gone[i:i + 500]:
+    # delete_by_ids takes at most 100 ids (error 40007); 142 deletions failed the 2026-12-01 run.
+    for i in range(0, len(gone), 100):
+        cf.delete(a.index, gone[i:i + 100])
+        for k in gone[i:i + 100]:
             state.pop(k, None)
         save()
     t0, n = time.time(), 0
